@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Γεωμετρία Α' Γυμνασίου - Διαδραστικό Μάθημα</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            background-color: #f0f2f5;
+            color: var(--dark);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Navbar Styling */
+        nav {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        nav button {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        nav button:hover, nav button.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        /* Main Layout */
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar Controls */
+        aside {
+            width: 320px;
+            background: white;
+            border-right: 1px solid #ddd;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+        }
+
+        /* Main Drawing Area */
+        main {
+            flex: 1;
+            position: relative;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            background-image: radial-gradient(#ddd 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        canvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* UI Elements */
+        .tool-group {
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+
+        .tool-group h3 {
+            margin-top: 0;
+            font-size: 1rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 5px;
+        }
+
+        .sub-nav {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .sub-nav button {
+            flex: 1;
+            font-size: 0.8rem;
+            padding: 5px;
+            background: #ddd;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .sub-nav button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            margin-bottom: 5px;
+        }
+
+        .btn-primary { background: var(--secondary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-outline { background: white; border: 1px solid var(--secondary); color: var(--secondary); }
+
+        .info-box {
+            padding: 10px;
+            background: #e8f4fd;
+            border-left: 4px solid var(--secondary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .toggle-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        /* Notifications */
+        #message-bar {
+            background: var(--dark);
+            color: white;
+            padding: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Hide elements */
+        .hidden { display: none !important; }
+
+        /* Quiz styles */
+        .quiz-container {
+            padding: 20px;
+            max-width: 600px;
+            margin: auto;
+        }
+
+        .quiz-option {
+            display: block;
+            padding: 10px;
+            margin: 5px 0;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .quiz-option:hover { background: #f0f0f0; }
+        .correct { background: #d4edda !important; border-color: #c3e6cb !important; }
+        .wrong { background: #f8d7da !important; border-color: #f5c6cb !important; }
+    </style>
+</head>
+<body>
+
+<nav id="main-nav">
+    <button data-tab="home" class="active">Αρχική</button>
+    <button data-tab="sections">1.4 Τμήματα</button>
+    <button data-tab="angles">1.5 Γωνίες</button>
+    <button data-tab="types">1.6 Είδη & Κάθετες</button>
+    <button data-tab="exercises">Ασκήσεις</button>
+    <button data-tab="quiz">Quiz</button>
+    <button data-tab="theory">Σημειώσεις</button>
+</nav>
+
+<div id="message-bar">Καλώς ήρθες στο διαδραστικό μάθημα Γεωμετρίας!</div>
+
+<div class="container">
+    <aside id="sidebar">
+        <div id="controls-content"></div>
+    </aside>
+
+    <main>
+        <div id="canvas-container">
+            <canvas id="mainCanvas"></canvas>
+        </div>
+        
+        <div id="overlay-content" class="hidden" style="position: absolute; top:0; left:0; width:100%; height:100%; background: white; overflow-y: auto;"></div>
+    </main>
+</div>
+
+<script>
+/**
+ * STATE MANAGEMENT
+ */
+const appState = {
+    activeTab: 'home',
+    subMode: 'tool', // theory, tool, steps
+    showLabels: true,
+    showValues: true,
+    showGuides: true,
+    
+    // Geometry Data
+    points: [],
+    segments: { ab: 3, bc: 5, cd: 4, ae: 6, ed: 5 },
+    angle: 45,
+    bisectorVisible: false,
+    protractorVisible: false,
+    angleType: 45,
+    trianglePoints: [
+        {x: 200, y: 100, label: 'A'},
+        {x: 100, y: 350, label: 'B'},
+        {x: 400, y: 350, label: 'Γ'}
+    ],
+    altitudes: { a: false, b: false, c: false },
+    
+    // Quiz State
+    currentQuizIdx: 0,
+    score: 0
+};
+
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+const overlay = document.getElementById('overlay-content');
+const msgBar = document.getElementById('message-bar');
+
+/**
+ * INITIALIZATION
+ */
+function init() {
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    
+    // Navbar Events
+    document.querySelectorAll('#main-nav button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            switchTab(btn.dataset.tab);
+        });
+    });
+
+    // Mouse Events for Canvas Dragging
+    canvas.addEventListener('mousedown', handleMouseDown);
+    canvas.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+
+    switchTab('home');
+}
+
+function resizeCanvas() {
+    const container = document.getElementById('canvas-container');
+    canvas.width = container.clientWidth;
+    canvas.height = container.clientHeight;
+    redraw();
+}
+
+/**
+ * CORE DRAWING ENGINE
+ */
+function redraw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    overlay.classList.add('hidden');
+    
+    if (appState.activeTab === 'home') drawHome();
+    else if (appState.activeTab === 'sections') drawSections();
+    else if (appState.activeTab === 'angles') drawAngles();
+    else if (appState.activeTab === 'types') drawTypes();
+    else if (appState.activeTab === 'exercises') drawExercises();
+}
+
+// --- Home Tab ---
+function drawHome() {
+    ctx.fillStyle = "#2c3e50";
+    ctx.font = "bold 24px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Διαδραστική Γεωμετρία Α' Γυμνασίου", canvas.width/2, canvas.height/2 - 20);
+    ctx.font = "18px Arial";
+    ctx.fillStyle = "#7f8c8d";
+    ctx.fillText("Επιλέξτε μια ενότητα από το μενού για να ξεκινήσετε", canvas.width/2, canvas.height/2 + 20);
+}
+
+// --- 1.4 Segments ---
+function drawSections() {
+    const startY = canvas.height / 2;
+    const startX = 100;
+    const scale = 40; // 1cm = 40px
+
+    if (appState.subMode === 'tool') {
+        // Draw Main Line
+        ctx.beginPath();
+        ctx.strokeStyle = "#ccc";
+        ctx.setLineDash([5, 5]);
+        ctx.moveTo(50, startY); ctx.lineTo(canvas.width - 50, startY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        let currentX = startX;
+        const pts = [
+            {n: 'A', x: currentX},
+            {n: 'B', x: currentX += appState.segments.ab * scale},
+            {n: 'Γ', x: currentX += appState.segments.bc * scale},
+            {n: 'Δ', x: currentX += appState.segments.cd * scale}
+        ];
+
+        // Draw Segments
+        drawSegment(pts[0], pts[1], "#3498db", "AB", 20);
+        drawSegment(pts[1], pts[2], "#e74c3c", "BΓ", 20);
+        drawSegment(pts[2], pts[3], "#27ae60", "ΓΔ", 20);
+
+        if (appState.showGuides) {
+            drawSegment(pts[0], pts[3], "#2c3e50", "ΑΔ (Όλο)", 60);
+        }
+    } else if (appState.subMode === 'steps') {
+        // Tetlasmeni Example
+        const A = {x: 100, y: 300}, B = {x: 200, y: 150}, C = {x: 400, y: 180}, D = {x: 550, y: 300};
+        const E = {x: 300, y: 400};
+
+        // Path 1
+        ctx.strokeStyle = "#e74c3c"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.lineTo(C.x, C.y); ctx.lineTo(D.x, D.y); ctx.stroke();
+        
+        // Path 2
+        ctx.strokeStyle = "#3498db";
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(E.x, E.y); ctx.lineTo(D.x, D.y); ctx.stroke();
+
+        // Straight line
+        ctx.strokeStyle = "#2c3e50"; ctx.setLineDash([2,2]);
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(D.x, D.y); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#000";
+        [A,B,C,D,E].forEach(p => {
+            ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2); ctx.fill();
+            ctx.fillText(p === A?'A':p===B?'B':p===C?'Γ':p===D?'Δ':'E', p.x, p.y - 10);
+        });
+    }
+}
+
+function drawSegment(p1, p2, color, label, offset) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(p1.x, canvas.height/2);
+    ctx.lineTo(p2.x, canvas.height/2);
+    ctx.stroke();
+
+    // End caps
+    ctx.fillStyle = color;
+    ctx.fillRect(p1.x-2, canvas.height/2 - 10, 4, 20);
+    ctx.fillRect(p2.x-2, canvas.height/2 - 10, 4, 20);
+
+    if (appState.showLabels) {
+        ctx.fillStyle = color;
+        ctx.font = "bold 14px Arial";
+        ctx.fillText(p1.n, p1.x, canvas.height/2 + 25);
+        ctx.fillText(p2.n, p2.x, canvas.height/2 + 25);
+    }
+
+    if (appState.showValues) {
+        const val = ((p2.x - p1.x)/40).toFixed(1);
+        ctx.fillText(val + " cm", (p1.x + p2.x)/2, canvas.height/2 - 10);
+    }
+}
+
+// --- 1.5 Angles ---
+function drawAngles() {
+    const origin = {x: canvas.width/3, y: canvas.height/1.5};
+    const len = 250;
+    const rad = -appState.angle * Math.PI / 180;
+
+    // Protractor
+    if (appState.protractorVisible) {
+        ctx.save();
+        ctx.translate(origin.x, origin.y);
+        ctx.beginPath();
+        ctx.arc(0, 0, 200, Math.PI, 0);
+        ctx.fillStyle = "rgba(200, 200, 200, 0.2)";
+        ctx.fill();
+        ctx.strokeStyle = "#999";
+        ctx.stroke();
+        // Marks
+        for(let i=0; i<=180; i+=10) {
+            let a = -i * Math.PI / 180;
+            ctx.moveTo(Math.cos(a)*180, Math.sin(a)*180);
+            ctx.lineTo(Math.cos(a)*200, Math.sin(a)*200);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    // Base line
+    ctx.strokeStyle = "#2c3e50"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(origin.x + len, origin.y); ctx.stroke();
+    // Angle line
+    ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(origin.x + Math.cos(rad)*len, origin.y + Math.sin(rad)*len); ctx.stroke();
+
+    // Arc
+    ctx.beginPath(); ctx.strokeStyle = varColor('--secondary');
+    ctx.arc(origin.x, origin.y, 40, 0, rad, true);
+    ctx.stroke();
+
+    if (appState.showValues) {
+        ctx.fillStyle = varColor('--secondary');
+        ctx.fillText(appState.angle + "°", origin.x + 50, origin.y - 20);
+    }
+
+    // Bisector
+    if (appState.bisectorVisible) {
+        const bRad = rad / 2;
+        ctx.strokeStyle = varColor('--danger');
+        ctx.setLineDash([10, 5]);
+        ctx.beginPath(); ctx.moveTo(origin.x, origin.y);
+        ctx.lineTo(origin.x + Math.cos(bRad)*len, origin.y + Math.sin(bRad)*len);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillText((appState.angle/2)+"°", origin.x + 80, origin.y - 10);
+    }
+}
+
+// --- 1.6 Types ---
+function drawTypes() {
+    const origin = {x: canvas.width/2, y: canvas.height/2};
+    const len = 150;
+    
+    if (appState.subMode === 'tool') {
+        const rad = -appState.angleType * Math.PI / 180;
+        ctx.strokeStyle = "#333"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(origin.x + len, origin.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(origin.x + Math.cos(rad)*len, origin.y + Math.sin(rad)*len); ctx.stroke();
+        
+        // 90 deg box
+        if (appState.angleType === 90) {
+            ctx.strokeRect(origin.x, origin.y - 20, 20, 20);
+        }
+
+        ctx.fillStyle = "#2c3e50"; ctx.font = "bold 20px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(getAngleTypeName(appState.angleType), canvas.width/2, canvas.height - 50);
+    } else {
+        // Altitudes Example
+        const p = appState.trianglePoints;
+        ctx.strokeStyle = "#2c3e50"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p[0].x, p[0].y); ctx.lineTo(p[1].x, p[1].y); ctx.lineTo(p[2].x, p[2].y); ctx.closePath(); ctx.stroke();
+
+        p.forEach(pt => {
+            ctx.fillStyle = "#3498db"; ctx.beginPath(); ctx.arc(pt.x, pt.y, 6, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "#000"; ctx.fillText(pt.label, pt.x, pt.y - 15);
+        });
+
+        if (appState.altitudes.a) drawAltitude(p[0], p[1], p[2], 'Δ');
+        if (appState.altitudes.b) drawAltitude(p[1], p[0], p[2], 'E');
+        if (appState.altitudes.c) drawAltitude(p[2], p[0], p[1], 'Ζ');
+    }
+}
+
+function drawAltitude(P, A, B, label) {
+    // Project P onto line AB
+    const dx = B.x - A.x;
+    const dy = B.y - A.y;
+    const t = ((P.x - A.x) * dx + (P.y - A.y) * dy) / (dx*dx + dy*dy);
+    const H = { x: A.x + t * dx, y: A.y + t * dy };
+
+    ctx.strokeStyle = varColor('--danger');
+    ctx.setLineDash([5, 2]);
+    ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(H.x, H.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = varColor('--danger');
+    ctx.beginPath(); ctx.arc(H.x, H.y, 3, 0, Math.PI*2); ctx.fill();
+    ctx.fillText(label, H.x + 5, H.y + 15);
+}
+
+/**
+ * UTILS
+ */
+function switchTab(tabId) {
+    appState.activeTab = tabId;
+    appState.subMode = 'tool';
+    updateControls();
+    
+    if (tabId === 'theory') showTheory();
+    else if (tabId === 'quiz') startQuiz();
+    else redraw();
+}
+
+function updateControls() {
+    const container = document.getElementById('controls-content');
+    let html = '';
+
+    if (appState.activeTab === 'sections') {
+        html = `
+            <div class="tool-group">
+                <h3>1.4 Ευθύγραμμα Τμήματα</h3>
+                <div class="sub-nav">
+                    <button onclick="setSubMode('tool')" class="${appState.subMode==='tool'?'active':''}">Εργαλείο</button>
+                    <button onclick="setSubMode('steps')" class="${appState.subMode==='steps'?'active':''}">Διαδρομές</button>
+                </div>
+                <div class="info-box">Ρυθμίστε τα μήκη (cm):</div>
+                <label>AB: <input type="number" value="${appState.segments.ab}" onchange="appState.segments.ab=this.value; redraw()"></label><br>
+                <label>BΓ: <input type="number" value="${appState.segments.bc}" onchange="appState.segments.bc=this.value; redraw()"></label><br>
+                <label>ΓΔ: <input type="number" value="${appState.segments.cd}" onchange="appState.segments.cd=this.value; redraw()"></label>
+                <hr>
+                <button class="btn btn-primary" onclick="checkSegments()">Υπολόγισε ΑΔ</button>
+            </div>
+        `;
+    } else if (appState.activeTab === 'angles') {
+        html = `
+            <div class="tool-group">
+                <h3>1.5 Γωνίες & Διχοτόμος</h3>
+                <div class="info-box">Άνοιγμα γωνίας:</div>
+                <input type="range" min="0" max="180" value="${appState.angle}" style="width:100%" oninput="appState.angle=this.value; redraw()">
+                <div style="text-align:center; font-weight:bold; font-size:1.5rem">${appState.angle}°</div>
+                <hr>
+                <div class="toggle-group">
+                    <label class="toggle-item"><input type="checkbox" onchange="appState.protractorVisible=this.checked; redraw()"> Μοιρογνωμόνιο</label>
+                    <label class="toggle-item"><input type="checkbox" onchange="appState.bisectorVisible=this.checked; redraw()"> Διχοτόμος</label>
+                </div>
+            </div>
+        `;
+    } else if (appState.activeTab === 'types') {
+        html = `
+            <div class="tool-group">
+                <h3>1.6 Είδη & Κάθετες</h3>
+                <div class="sub-nav">
+                    <button onclick="setSubMode('tool')" class="${appState.subMode==='tool'?'active':''}">Είδη</button>
+                    <button onclick="setSubMode('steps')" class="${appState.subMode==='steps'?'active':''}">Ύψη Τριγώνου</button>
+                </div>
+                ${appState.subMode === 'tool' ? `
+                    <input type="range" min="0" max="360" value="${appState.angleType}" style="width:100%" oninput="appState.angleType=parseInt(this.value); redraw()">
+                    <div style="text-align:center; font-weight:bold; font-size:1.5rem">${appState.angleType}°</div>
+                ` : `
+                    <div class="info-box">Σύρετε τις κορυφές του τριγώνου.</div>
+                    <button class="btn btn-outline" onclick="appState.altitudes.a=!appState.altitudes.a; redraw()">Ύψος από Α</button>
+                    <button class="btn btn-outline" onclick="appState.altitudes.b=!appState.altitudes.b; redraw()">Ύψος από Β</button>
+                    <button class="btn btn-outline" onclick="appState.altitudes.c=!appState.altitudes.c; redraw()">Ύψος από Γ</button>
+                `}
+            </div>
+        `;
+    } else if (appState.activeTab === 'exercises') {
+        html = `
+            <div class="tool-group">
+                <h3>Επίλυση Ασκήσεων</h3>
+                <button class="btn btn-primary" onclick="loadExercise(6)">Άσκηση 6 (σ.164)</button>
+                <button class="btn btn-primary" onclick="loadExercise(8)">Άσκηση 8 (σ.164)</button>
+                <button class="btn btn-primary" onclick="loadExercise(11)">Άσκηση 11 (σ.164)</button>
+            </div>
+        `;
+    }
+
+    // Common Toggles
+    html += `
+        <div class="tool-group">
+            <h3>Προβολή</h3>
+            <label class="toggle-item"><input type="checkbox" checked onchange="appState.showLabels=this.checked; redraw()"> Ονόματα</label>
+            <label class="toggle-item"><input type="checkbox" checked onchange="appState.showValues=this.checked; redraw()"> Τιμές / Μήκη</label>
+            <button class="btn" style="margin-top:10px" onclick="resetApp()">Reset</button>
+        </div>
+    `;
+
+    container.innerHTML = html;
+}
+
+function setSubMode(m) { appState.subMode = m; updateControls(); redraw(); }
+
+function getAngleTypeName(a) {
+    if (a === 0) return "Μηδενική";
+    if (a < 90) return "Οξεία";
+    if (a === 90) return "Ορθή";
+    if (a < 180) return "Αμβλεία";
+    if (a === 180) return "Ευθεία";
+    if (a < 360) return "Μη Κυρτή";
+    if (a === 360) return "Πλήρης";
+    return "";
+}
+
+function varColor(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/**
+ * LOGIC FUNCTIONS
+ */
+function checkSegments() {
+    const total = parseFloat(appState.segments.ab) + parseFloat(appState.segments.bc) + parseFloat(appState.segments.cd);
+    msgBar.innerText = `Το συνολικό μήκος ΑΔ είναι ${total.toFixed(1)} cm. (ΑΔ = ΑΒ + ΒΓ + ΓΔ)`;
+}
+
+function loadExercise(num) {
+    appState.activeTab = 'sections';
+    appState.subMode = 'tool';
+    if (num === 6) {
+        appState.segments = { ab: 3, bc: 1.6, cd: 3.9 };
+        msgBar.innerText = "Άσκηση 6: ΑΒ=3, ΒΔ=5.5 (άρα ΒΓ=1.6), ΑΓ=4.6. Υπολογίζουμε ΑΔ=8.5";
+    } else if (num === 8) {
+        appState.segments = { ab: 1, bc: 5, cd: 8 };
+        msgBar.innerText = "Άσκηση 8: ΑΔ=14. Λύνουμε x + (x+4) + (x+7) = 14 => x=1.";
+    }
+    updateControls();
+    redraw();
+}
+
+/**
+ * INTERACTION
+ */
+let draggedPoint = null;
+function handleMouseDown(e) {
+    if (appState.activeTab === 'types' && appState.subMode === 'steps') {
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+        appState.trianglePoints.forEach(p => {
+            if (Math.hypot(p.x - mouseX, p.y - mouseY) < 15) draggedPoint = p;
+        });
+    }
+}
+function handleMouseMove(e) {
+    if (draggedPoint) {
+        const rect = canvas.getBoundingClientRect();
+        draggedPoint.x = e.clientX - rect.left;
+        draggedPoint.y = e.clientY - rect.top;
+        redraw();
+    }
+}
+function handleMouseUp() { draggedPoint = null; }
+
+function resetApp() {
+    Object.assign(appState, {
+        segments: { ab: 3, bc: 5, cd: 4 },
+        angle: 45,
+        bisectorVisible: false,
+        altitudes: {a:false, b:false, c:false}
+    });
+    redraw();
+    msgBar.innerText = "Η εφαρμογή επανήλθε στην αρχική κατάσταση.";
+}
+
+/**
+ * THEORY & QUIZ
+ */
+function showTheory() {
+    overlay.classList.remove('hidden');
+    overlay.innerHTML = `
+        <div style="padding:40px; line-height:1.6">
+            <h1>Συνοπτικές Σημειώσεις</h1>
+            <section>
+                <h2>1.4 Ευθύγραμμα Τμήματα</h2>
+                <p><b>Ευθύγραμμο τμήμα:</b> Ένα κομμάτι ευθείας με αρχή και τέλος.</p>
+                <p><b>Πρόσθεση:</b> Αν τα σημεία είναι στη σειρά Α-Β-Γ, τότε ΑΓ = ΑΒ + ΒΓ.</p>
+                <p><b>Κανόνας:</b> Η ευθεία είναι η μικρότερη απόσταση ανάμεσα σε δύο σημεία.</p>
+            </section>
+            <section>
+                <h2>1.5 Γωνίες</h2>
+                <p><b>Διχοτόμος:</b> Η ημιευθεία που χωρίζει μια γωνία σε δύο ίσες γωνίες.</p>
+                <p><b>Ισοσκελές τρίγωνο:</b> Έχει δύο πλευρές ίσες και τις γωνίες της βάσης του ίσες.</p>
+            </section>
+            <section>
+                <h2>1.6 Είδη Γωνιών</h2>
+                <ul>
+                    <li>Οξεία < 90°</li>
+                    <li>Ορθή = 90°</li>
+                    <li>Αμβλεία > 90° και < 180°</li>
+                    <li>Ευθεία = 180°</li>
+                </ul>
+            </section>
+            <button class="btn btn-primary" onclick="overlay.classList.add('hidden')">Επιστροφή</button>
+        </div>
+    `;
+}
+
+const quizData = [
+    { q: "Αν ΑΒ=5cm και ΒΓ=3cm σε ευθεία Α-Β-Γ, πόσο είναι το ΑΓ;", o: ["2cm", "8cm", "15cm"], a: 1 },
+    { q: "Πώς λέγεται η γωνία που είναι ακριβώς 90 μοίρες;", o: ["Οξεία", "Αμβλεία", "Ορθή"], a: 2 },
+    { q: "Η διχοτόμος χωρίζει μια γωνία 60° σε δύο γωνίες πόσων μοιρών;", o: ["30°", "20°", "60°"], a: 0 },
+    { q: "Ποια είναι η μικρότερη απόσταση μεταξύ δύο σημείων;", o: ["Μια τεθλασμένη", "Το ευθύγραμμο τμήμα", "Ένα ημικύκλιο"], a: 1 },
+    { q: "Δύο ευθείες που σχηματίζουν ορθή γωνία ονομάζονται:", o: ["Παράλληλες", "Τεμνόμενες", "Κάθετες"], a: 2 }
+];
+
+function startQuiz() {
+    appState.currentQuizIdx = 0;
+    appState.score = 0;
+    showQuizQuestion();
+}
+
+function showQuizQuestion() {
+    overlay.classList.remove('hidden');
+    const data = quizData[appState.currentQuizIdx];
+    if (!data) {
+        overlay.innerHTML = `<div class="quiz-container"><h2>Το σκορ σου: ${appState.score}/${quizData.length}</h2><button class="btn btn-primary" onclick="switchTab('home')">Τέλος</button></div>`;
+        return;
+    }
+    
+    let optionsHtml = data.o.map((opt, i) => `<div class="quiz-option" onclick="checkQuiz(${i})">${opt}</div>`).join('');
+    overlay.innerHTML = `
+        <div class="quiz-container">
+            <span>Ερώτηση ${appState.currentQuizIdx + 1} από ${quizData.length}</span>
+            <h3>${data.q}</h3>
+            ${optionsHtml}
+        </div>
+    `;
+}
+
+window.checkQuiz = function(idx) {
+    const correct = quizData[appState.currentQuizIdx].a;
+    if (idx === correct) appState.score++;
+    appState.currentQuizIdx++;
+    showQuizQuestion();
+};
+
+init();
+</script>
+</body>
+</html>
